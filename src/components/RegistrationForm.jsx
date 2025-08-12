@@ -96,7 +96,7 @@ const RegistrationForm = () => {
               <Checkbox
                 id="consent"
                 checked={consent}
-                onCheckedChange={(checked) => setConsent(checked as boolean)}
+                onCheckedChange={(checked) => setConsent(checked)}
                 className="mt-1"
               />
               <Label htmlFor="consent" className="text-sm leading-relaxed cursor-pointer">
