@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 
 const Header = () => {
   return (
-    <header className="bg-government-header text-white">
+    <header className="bg-government-header text-white bg-blue-900">
       {/* Top bar with government emblem */}
       <div className="border-b border-white/20">
         <div className="max-w-7xl mx-auto px-4 py-3">

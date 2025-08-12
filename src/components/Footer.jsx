@@ -1,6 +1,6 @@
 const Footer = () => {
   return (
-    <footer className="bg-gradient-to-r from-government-header to-blue-900 text-white mt-12">
+    <footer className="bg-gradient-to-r from-government-header to-blue-900 text-white mt-12 bg-blue-900">
       <div className="max-w-7xl mx-auto px-4 py-12">
         <div className="grid md:grid-cols-4 gap-8">
           {/* UDYAM Registration Info */}

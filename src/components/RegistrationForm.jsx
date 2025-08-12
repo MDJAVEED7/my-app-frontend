@@ -9,13 +9,62 @@ const RegistrationForm = () => {
   const [aadhaarNumber, setAadhaarNumber] = useState("");
   const [entrepreneurName, setEntrepreneurName] = useState("");
   const [consent, setConsent] = useState(false);
+  const [otpStep, setOtpStep] = useState(false);
+  const [otp, setOtp] = useState("");
 
-  const handleValidateOTP = () => {
+  const handleValidateOTP = async () => {
     if (!aadhaarNumber || !entrepreneurName || !consent) {
       alert("Please fill all required fields and provide consent");
       return;
     }
-    alert("OTP validation initiated!");
+
+    try {
+      const res = await fetch("http://localhost:5000/api/send-otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          aadhaar: aadhaarNumber,
+          name: entrepreneurName,
+        }),
+      });
+
+      const data = await res.json();
+
+      if (res.ok) {
+        alert(data.message || "OTP sent successfully!");
+        setOtpStep(true); // show OTP input
+      } else {
+        alert(data.message || "Failed to send OTP");
+      }
+    } catch (err) {
+      console.error("Error sending OTP:", err);
+      alert("Something went wrong. Please try again.");
+    }
+  };
+
+  const handleVerifyOTP = async () => {
+    if (!otp) {
+      alert("Please enter OTP");
+      return;
+    }
+    try {
+      const res = await fetch("http://localhost:5000/api/verify-otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ aadhaar: aadhaarNumber, otp }),
+      });
+
+      const data = await res.json();
+
+      if (res.ok) {
+        alert(data.message || "OTP verified successfully!");
+      } else {
+        alert(data.message || "OTP verification failed");
+      }
+    } catch (err) {
+      console.error("Error verifying OTP:", err);
+      alert("Something went wrong. Please try again.");
+    }
   };
 
   return (
@@ -28,7 +77,7 @@ const RegistrationForm = () => {
 
       <Card className="shadow-lg">
         <CardHeader className="bg-government-blue text-white">
-          <h2 className="text-xl font-semibold">Aadhaar Verification With OTP</h2>
+          <h2 className="text-xl font-semibold text-black">Aadhaar Verification With OTP</h2>
         </CardHeader>
         <CardContent className="p-8">
           <div className="grid md:grid-cols-2 gap-8">
@@ -80,11 +129,7 @@ const RegistrationForm = () => {
               <li className="flex items-start gap-2">
                 <span className="text-destructive mt-1">•</span>
                 <span>
-                  In case of a Company or a Limited Liability Partnership or a Cooperative Society or a Society or a Trust, the organisation or its authorised signatory shall provide its GSTIN(As per applicability of CGST Act 2017 and as notified by the ministry of MSME{" "}
-                  <a href="#" className="text-government-blue underline">
-                    vide S.O. 1055(E) dated 05th March 2021
-                  </a>
-                  ) and PAN along with its Aadhaar number.
+                  In case of a Company or a Limited Liability Partnership or a Cooperative Society or a Society or a Trust, the organisation or its authorised signatory shall provide its GSTIN and PAN along with its Aadhaar number.
                 </span>
               </li>
             </ul>
@@ -100,26 +145,37 @@ const RegistrationForm = () => {
                 className="mt-1"
               />
               <Label htmlFor="consent" className="text-sm leading-relaxed cursor-pointer">
-                I, the holder of the above Aadhaar, hereby give my consent to Ministry of MSME, Government of India, for using my Aadhaar number as allotted by UIDAI for Udyam Registration. NIC / Ministry of MSME, Government of India, have informed me that my aadhaar data will not be stored/shared. / मैं, आधार धारक, इस बात की सहमति देता हूं कि उद्यम पंजीकरण के लिए यूआईडीएआई द्वारा आवंटित मेरा आधार नंबर का उपयोग करने के लिए भारत सरकार के एमएसएमई मंत्रालय। एनआईसी / एमएसएमई मंत्रालय, भारत सरकार ने मुझे सूचित किया है कि मेरा आधार डेटा संग्रहीत/साझा नहीं किया जाएगा।
+                I, the holder of the above Aadhaar, hereby give my consent...
               </Label>
             </div>
           </div>
 
-          {/* Submit Button */}
+          {/* Submit Button or OTP Field */}
           <div className="mt-8">
-            <Button 
-              onClick={handleValidateOTP}
-              className="bg-government-blue hover:bg-government-blue/90 text-white px-8 py-2"
-            >
-              Validate & Generate OTP
-            </Button>
-          </div>
-
-          {/* Additional Information */}
-          <div className="mt-8 p-4 border border-border rounded-lg">
-            <h3 className="text-base font-medium text-government-blue mb-2">
-              Activities (NIC codes) not covered under MSMED Act, 2006 for Udyam Registration
-            </h3>
+            {!otpStep ? (
+              <Button
+                onClick={handleValidateOTP}
+                className="bg-government-blue hover:bg-government-blue/90 text-white px-8 py-2 bg-blue-900 rounded-lg font-medium"
+              >
+                Validate & Generate OTP
+              </Button>
+            ) : (
+              <div className="space-y-4">
+                <Input
+                  type="text"
+                  placeholder="Enter OTP"
+                  value={otp}
+                  onChange={(e) => setOtp(e.target.value)}
+                  className="text-base"
+                />
+                <Button
+                  onClick={handleVerifyOTP}
+                  className="bg-green-600 hover:bg-green-700 text-white px-8 py-2 rounded-lg font-medium"
+                >
+                  Verify OTP
+                </Button>
+              </div>
+            )}
           </div>
         </CardContent>
       </Card>
