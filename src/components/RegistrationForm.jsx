@@ -17,9 +17,9 @@ const RegistrationForm = () => {
       alert("Please fill all required fields and provide consent");
       return;
     }
-
+  //  https://my-app-backend-t8sf.onrender.com
     try {
-      const res = await fetch("http://localhost:5000/api/send-otp", {
+      const res = await fetch("https://my-app-backend-t8sf.onrender.com/api/send-otp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -48,7 +48,7 @@ const RegistrationForm = () => {
       return;
     }
     try {
-      const res = await fetch("http://localhost:5000/api/verify-otp", {
+      const res = await fetch("https://my-app-backend-t8sf.onrender.com/api/verify-otp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ aadhaar: aadhaarNumber, otp }),
